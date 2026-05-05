@@ -1,164 +1,115 @@
 ﻿
 using System;
+using Ovn2_FlowControl.Utils;
 
 namespace FlowControl
 {
-    internal class Program
-    {
-        static void Main(string[] args)
-        {
-            bool running = true;
+	internal class Program
+	{
+		static void Main(string[] args)
+		{
+			bool running = true;
 
-            while (running)
-            {
-                Console.WriteLine("Välkommen till huvudmenyn.");
-                Console.WriteLine("Skriv en siffra för att välja funktion.");
-                Console.WriteLine("0 = Avsluta");
-                Console.WriteLine("1 = Ungdom eller pensionär");
-                Console.WriteLine("2 = Pris för sällskap");
-                Console.WriteLine("3 = Upprepa tio gånger");
-                Console.WriteLine("4 = Det tredje ordet");
-                Console.Write("Ditt val: ");
 
-                string? input = Console.ReadLine();
+			while (running)
+			{
+				Console.Clear();
+				DisplayMenu();
 
-                switch (input)
-                {
-                    case "0":
-                        running = false;
-                        Console.WriteLine("Programmet avslutas.");
-                        break;
+				string? input = Console.ReadLine();
 
-                    case "1":
-                        UngdomEllerPensionar();
-                        break;
+				switch (input)
+				{
+					case "0":
+						running = false;
+						Console.WriteLine("Programmet avslutas.");
+						break;
+					case "1":
+						UngdomEllerPensionar();
+						break;
+					case "2":
+						PrisForSallskap();
+						break;
+					case "3":
+						UpprepaTioGanger();
+						break;
+					case "4":
+						DetTredjeOrdet();
+						break;
+					default:
+						Console.WriteLine("Felaktig input, välj 0-4.");
+						ConsoleUtils.PressAnyKeyToContinue();
+						break;
+				}
 
-                    case "2":
-                        PrisForSallskap();
-                        break;
+				Console.WriteLine();
+			}
+		}
 
-                    case "3":
-                        UpprepaTioGanger();
-                        break;
+		static void DisplayMenu()
+		{
+			Console.WriteLine("Välkommen till huvudmenyn.");
+			Console.WriteLine("Skriv en siffra för att välja funktion.");
+			Console.WriteLine("0 = Avsluta");
+			Console.WriteLine("1 = Ungdom eller pensionär");
+			Console.WriteLine("2 = Pris för sällskap");
+			Console.WriteLine("3 = Upprepa tio gånger");
+			Console.WriteLine("4 = Det tredje ordet");
+			Console.Write("Ditt val: ");
+		}
 
-                    case "4":
-                        DetTredjeOrdet();
-                        break;
+		static void UngdomEllerPensionar()
+		{
+			(int price, string description) = TicketByAge.ReadAndGet();
 
-                    default:
-                        Console.WriteLine("Felaktig input, välj 0-4.");
-                        break;
-                }
+			Console.WriteLine($"Your price is {price}Kr, for a {description} ticket.");
+			ConsoleUtils.PressAnyKeyToContinue();
+		}
 
-                Console.WriteLine();
-            }
-        }
+		static void PrisForSallskap()
+		{
 
-        static void UngdomEllerPensionar()
-        {
-            Console.Write("Ange ålder: ");
-            string? input = Console.ReadLine();
+			int antalPersoner = ConsoleUtils.ReadAndParseInt(min: 2, max: 10, errorMsg: "Ogiltigt antal personer, gärna uppge en int mellan 2-10: ", inputLabel: "Hur många personer är ni? ");
 
-            if (!int.TryParse(input, out int alder))    // Jämför med int.Parse(input) --> "hej" --> Exception
-            {
-                Console.WriteLine("Ogiltig ålder.");
-                return;
-            }
+			int totalPrice = 0;
 
-            if (alder < 20)
-            {
-                Console.WriteLine("Ungdomspris: 80kr");
-            }
-            else if (alder > 64)
-            {
-                Console.WriteLine("Pensionärspris: 90kr");
-            }
-            else
-            {
-                Console.WriteLine("Standardpris: 120kr");
-            }
-        }
+			for (int i = 1; i <= antalPersoner; i++)
+			{
+				totalPrice += TicketByAge.ReadAndGet($"Ange ålder för person {i}: ", $"Ogiltig ålder för person {i}, försok igen: ").price;
+			}
 
-        static void PrisForSallskap()
-        {
-            Console.Write("Hur många personer är ni? ");
-            string? antalInput = Console.ReadLine();
+			Console.WriteLine("\n-------------------------");
+			Console.WriteLine($"Antal personer: {antalPersoner}");
+			Console.WriteLine($"Totalkostnad: {totalPrice} kr");
+			Console.WriteLine("-------------------------\n");
+			ConsoleUtils.PressAnyKeyToContinue();
+		}
 
-            if (!int.TryParse(antalInput, out int antal) || antal <= 0)
-            {
-                Console.WriteLine("Ogiltigt antal personer.");
-                return;
-            }
+		static void UpprepaTioGanger()
+		{
+			string text = ConsoleUtils.ReadAndParseString(inputLabel: "Skriv en text: ", errorMsg: "Det kan inte vara tomt, försok igen: ");
 
-            int total = 0;
+			for (int i = 1; i <= 10; i++)
+			{
+				Console.Write($"{i}. {text} ");
+			}
 
-            for (int i = 1; i <= antal; i++)
-            {
-                Console.Write($"Ange ålder för person {i}: ");
-                string? alderInput = Console.ReadLine();
+			Console.WriteLine();
+			ConsoleUtils.PressAnyKeyToContinue();
+		}
 
-                if (!int.TryParse(alderInput, out int alder) || alder < 0)
-                {
-                    Console.WriteLine("Ogiltig ålder.");
-                    return;
-                }
+		static void DetTredjeOrdet()
+		{
+			static bool TextHasThreeWords(string text)
+			{
+				return text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 3;
+			}
 
-                if (alder < 5 || alder > 100)
-                {
-                    Console.WriteLine($"Person {i}: Gratis");
-                }
-                else if (alder < 20)
-                {
-                    total += 80;
-                }
-                else if (alder > 64)
-                {
-                    total += 90;
-                }
-                else
-                {
-                    total += 120;
-                }
-            }
+			string mening = ConsoleUtils.ReadAndParseString(inputLabel: "Skriv en mening med minst 3 ord: ", errorMsg: "Du måste skriva en mening med minst 3 ord: ", extraStringCheck: TextHasThreeWords);
 
-            Console.WriteLine($"Antal personer: {antal}");
-            Console.WriteLine($"Totalkostnad: {total} kr");
-        }
-
-        static void UpprepaTioGanger()
-        {
-            Console.Write("Skriv en text: ");
-            string? text = Console.ReadLine();
-
-            for (int i = 1; i <= 10; i++)
-            {
-                Console.Write($"{i}. {text} ");
-            }
-
-            Console.WriteLine();
-        }
-
-        static void DetTredjeOrdet()
-        {
-            Console.Write("Skriv en mening med minst 3 ord: ");
-            string? mening = Console.ReadLine();
-
-            if (string.IsNullOrWhiteSpace(mening))
-            {
-                Console.WriteLine("Du måste skriva en mening.");
-                return;
-            }
-
-            string[] ord = mening.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-            if (ord.Length < 3)
-            {
-                Console.WriteLine("Mening måste innehålla minst 3 ord.");
-                return;
-            }
-
-            Console.WriteLine($"Det tredje ordet är: {ord[2]}");
-        }
-    }
+			Console.WriteLine($"Det tredje ordet är: {mening.Split(' ', StringSplitOptions.RemoveEmptyEntries)[2]}");
+			ConsoleUtils.PressAnyKeyToContinue();
+		}
+	}
 }
 
