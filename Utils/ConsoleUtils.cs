@@ -4,12 +4,12 @@ namespace Ovn2_FlowControl.Utils;
 
 public static class ConsoleUtils
 {
-	public static int ReadAndParseInt(string? inputLabel = "Insert a number (int): ", string? errorMsg = "\nInput not suported, try again: ", int? min = 0, int? max = int.MinValue)
+	public static int ReadAndParseInt(string? inputLabel = "Insert a number (int): ", string? errorMsg = "\nInput not suported, try again: ", int? min = 0, int? max = int.MaxValue)
 	{
 		Console.Write(inputLabel);
 		int validInt;
 
-		while (!int.TryParse(Console.ReadLine(), out validInt) || validInt < 0)
+		while (!int.TryParse(Console.ReadLine(), out validInt) || validInt < min || validInt > max)
 		{
 			Console.Write(errorMsg);
 		}
